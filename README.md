@@ -1,7 +1,7 @@
 # connect-ai-marketer
 
 **The marketing team of your unmanned AI company, on duty 24 hours a day, 7 days a week, in your own logged-in browser.**
-CONNECT AI LAB · AI education for everyone · source available under MIT + Commons Clause (free to use, not for resale) · runs on [ELDO](https://eldobrowser.com) or [Ego Lite](https://lite.ego.app)
+[Live page](https://wonseokjung.github.io/connect-ai-marketer/) · CONNECT AI LAB · AI education for everyone · source available under MIT + Commons Clause (free to use, not for resale) · runs on [ELDO](https://eldobrowser.com) or [Ego Lite](https://lite.ego.app)
 
 ```bash
 npx github:wonseokjung/connect-ai-marketer setup
@@ -9,7 +9,7 @@ npx github:wonseokjung/connect-ai-marketer setup
 
 The short form `npx connect-ai-marketer` is coming with the npm release. Until then, use the `github:` line above everywhere.
 
-[![connect-ai-marketer](docs/hero.webp)](docs/index.html)
+[![connect-ai-marketer](docs/hero.webp)](https://wonseokjung.github.io/connect-ai-marketer/)
 
 <p align="center">
   <img src="skill/assets/mascot/greet.gif" width="68" alt="Joseon Bobusang Marketer · Greet">&nbsp;
