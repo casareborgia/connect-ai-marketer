@@ -7,7 +7,11 @@
 :root{--bg:#0b0a08;--panel:#13110d;--fg:#ece6da;--mute:#9b917f;--gold:#d6892a;--gold2:#f2b45a;--line:#2a251d;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,-apple-system,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px}
 .by{font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.top nav{display:flex;gap:18px;font-size:13px}
+.top nav a{text-decoration:none;color:var(--mute)}
+.top nav a:hover{color:var(--gold2)}
 h1{font-weight:300;font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 14px;letter-spacing:-.01em;text-wrap:balance}h1 b{font-weight:500;color:var(--gold2)}
 .lead{color:var(--mute);max-width:640px;font-size:18px}
 .cmd{display:flex;align-items:center;gap:12px;margin:28px 0 8px;background:var(--panel);border:1px solid var(--line);padding:14px 16px;max-width:560px;font:15px 'JetBrains Mono',monospace;overflow-x:auto}
@@ -24,7 +28,7 @@ pre .g{color:var(--gold2)}
 footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:13px}
 a{color:var(--gold2)}
 </style></head><body><div class="wrap">
-<div class="by">CONNECT AI LAB · AI education for everyone</div>
+<div class="top"><div class="by">CONNECT AI LAB · AI education for everyone</div><nav><a href="https://github.com/wonseokjung/connect-ai-marketer">GitHub</a><a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube</a><a href="https://www.aicitybuilders.com/vibecoding">Course</a></nav></div>
 <h1>The marketing team of your<br><b>unmanned AI company. 24/7.</b></h1>
 <p class="lead">Eight AI teammates: one answers comments every 10 minutes, one listens to what people say every morning, one reads your numbers, two get every upload out, inside your own browser (ELDO or Ego Lite) with your own logins. Your agent writes the words; every post waits for your approval.</p>
 <img src="hero.webp" alt="connect-ai-marketer" style="width:100%;max-width:100%;margin-top:28px;border:1px solid var(--line)">
@@ -75,7 +79,7 @@ npx github:wonseokjung/connect-ai-marketer desk</pre>
  <div><b>Stop, do not guess.</b> If a site changed and a button is missing, the role stops and says so.</div>
 </div>
 
-<footer>connect-ai-marketer · CONNECT AI LAB · MIT + Commons Clause: use it, change it, use it for your own business; do not sell it. Ego Lite is a separate free product with its own terms.</footer>
+<footer>connect-ai-marketer · CONNECT AI LAB · MIT + Commons Clause: use it, change it, use it for your own business; do not sell it. Ego Lite is a separate free product with its own terms. · <a href="https://github.com/wonseokjung/connect-ai-marketer">GitHub</a> · <a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube</a> · <a href="https://www.aicitybuilders.com">aicitybuilders.com</a></footer>
 </div>
 <script>
 document.getElementById('b').addEventListener('click',async()=>{const t=document.getElementById('c').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('c'));const s=getSelection();s.removeAllRanges();s.addRange(r)}setTimeout(()=>b.textContent='Copy',1500)});
