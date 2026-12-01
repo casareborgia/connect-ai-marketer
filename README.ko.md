@@ -1,7 +1,7 @@
 # connect-ai-marketer
 
 **무인 AI 자율화 회사의 마케팅팀. 24시간, 일주일 내내 내 로그인된 브라우저에서 일합니다.**
-CONNECT AI LAB · 모두를 위한 AI 교육 · MIT + Commons Clause 공개 코드(무료로 쓰되 판매 금지) · [ELDO](https://eldobrowser.com) 또는 [에고라이트(Ego Lite)](https://lite.ego.app) 위에서 동작
+[라이브 페이지](https://wonseokjung.github.io/connect-ai-marketer/) · CONNECT AI LAB · 모두를 위한 AI 교육 · MIT + Commons Clause 공개 코드(무료로 쓰되 판매 금지) · [ELDO](https://eldobrowser.com) 또는 [에고라이트(Ego Lite)](https://lite.ego.app) 위에서 동작
 
 ```bash
 npx github:wonseokjung/connect-ai-marketer setup
@@ -17,7 +17,7 @@ npx github:wonseokjung/connect-ai-marketer setup
   <sub><b>조선 보부상 · 마케터</b> (CONNECT AI HQ PixelCrew) — 대화할 때 인사·댓글/채널 탐색·초안 작성·임시저장 완료 상태에 맞춰 작게 움직이며 표정이 바뀌는 픽셀 캐릭터예요.</sub>
 </p>
 
-[![connect-ai-marketer](docs/hero.webp)](docs/index.html)
+[![connect-ai-marketer](docs/hero.webp)](https://wonseokjung.github.io/connect-ai-marketer/)
 
 ## 처음이면 이 순서대로
 
