@@ -120,6 +120,24 @@ await t('benchmarker reads the new YouTube search layout (yt-lockup-view-model)'
   assert.deepEqual(r.map((x) => x.title), ['클로드 코드 무료 사용법', 'FULL COURSE']); // 34,000 > 24,000; the 6-month-old one is dropped
   assert.equal(fromLockup({url: 'u', title: 't', metaRows: [], badges: []}).ageText, '');
 });
+await t('browser scripts of analyst and benchmarker compile', () => {
+  // these run inside the page, so a stray newline in a string only shows up in the browser; compile them here
+  for (const [file, name] of [['roles/analyst/run.mjs', 'READ_YT'], ['roles/benchmarker/run.mjs', 'SEARCH']]) {
+    const src = fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    const m = src.match(new RegExp('const ' + name + ' = `([\\s\\S]*?)`;'));
+    assert.ok(m, name + ' found in ' + file);
+    const body = (0, eval)('`' + m[1] + '`');
+    assert.doesNotThrow(() => new Function('return (async () => {' + body + '})'), name + ' compiles');
+  }
+});
+await t('analyst reads the icon-only channel header through its accessible label', () => {
+  // 2026-12 channel header: numbers sit next to icons with no words; the words are only in aria-label
+  const ko = ytHeader("루나의 심야 서재\n@LunaAIMusic-x1s\n14\n112\n오늘 하루도\n구독자 14명 및 동영상 112개");
+  assert.deepEqual(ko, {subscribers: 14, videos: 112, subscribersText: '구독자 14명', videosText: '동영상 112개'});
+  const en = ytHeader('Google for Developers\n@GoogleDevelopers\n2.69M\n6.1K\n2.69M subscribers and 6.1K videos');
+  assert.deepEqual([en.subscribers, en.videos], [2690000, 6100]);
+  assert.deepEqual([ytHeader('@me\n1,234 subscribers and 56 videos').subscribers, ytHeader('@me\n구독자 1,234명 및 동영상 56개').videos], [1234, 56]);
+});
 await t('analyst reads a YouTube channel page (English and Korean)', () => {
   assert.deepEqual(ytHeader('Google for Developers\n@GoogleDevelopers\n•\n2.69M subscribers\n•\n6.1K videos\nWelcome'), {subscribers: 2690000, videos: 6100, subscribersText: '2.69M subscribers', videosText: '6.1K videos'});
   assert.equal(ytHeader('채널\n구독자 1.2만명 • 동영상 340개').subscribers, 12000);
