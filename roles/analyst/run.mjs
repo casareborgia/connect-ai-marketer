@@ -42,7 +42,8 @@ await page.goto('https://www.youtube.com/' + P.handle + '/videos', {timeout: 400
 await step('최근 영상 숫자 읽기');
 for (let s = 0; s < P.screens; s++) { await page.mouse.move(700, 500); await page.mouse.wheel(0, 2400); await W(1200); }
 done(await page.evaluate(() => ({
-  header: ((document.querySelector('#page-header') || {}).innerText || '').slice(0, 600),
+  // 2026-12: subscriber and video counts sit next to icons; their words are only in aria-label ("구독자 14명 및 동영상 112개")
+  header: (((document.querySelector('#page-header') || {}).innerText || '').slice(0, 600) + '\\n' + [...document.querySelectorAll('#page-header [aria-label]')].map(e => e.getAttribute('aria-label') || '').filter(t => /\\d/.test(t)).join('\\n')).trim(),
   items: [...document.querySelectorAll('ytd-rich-item-renderer')].map(v => {
     const links = [...v.querySelectorAll('a[href*="/watch"]')];
     const t = links.map(a => (a.innerText || '').trim()).sort((p, q) => q.length - p.length)[0] || '';
@@ -56,7 +57,7 @@ export const numbers = (p) => ({...p, views: n(p.stats, 'view'), likes: n(p.stat
 
 // YouTube channel page text → numbers. Works for English and Korean pages.
 export function ytHeader(text) {
-  const parts = String(text || '').split(/[•·\n]/).map((x) => x.trim()).filter(Boolean);
+  const parts = String(text || '').split(/[•·\n]|\s+(?:및|and)\s+/).map((x) => x.trim()).filter(Boolean);
   const sub = parts.find((x) => /subscriber|구독자/i.test(x)) || '';
   const vid = parts.find((x) => /\bvideos?\b|동영상/i.test(x)) || '';
   return {subscribers: count(sub), videos: count(vid), subscribersText: sub, videosText: vid};
