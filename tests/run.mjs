@@ -14,7 +14,7 @@ import {draft} from '../roles/crossposter/run.mjs';
 import {queueOrSend} from '../roles/comment-replier/run.mjs';
 import {plan, ROLES} from '../lib/team.mjs';
 import {writerPrompt, parseReplies} from '../lib/watch.mjs';
-import {views, ageDays, patterns, rows as benchRows, summary as benchSummary, report as benchReport, ready as benchReady} from '../roles/benchmarker/run.mjs';
+import {views, ageDays, patterns, fromLockup, rows as benchRows, summary as benchSummary, report as benchReport, ready as benchReady} from '../roles/benchmarker/run.mjs';
 import {numbers, ytHeader, ytItem, upsertCsv, parseCsv, latest, ready as analystReady} from '../roles/analyst/run.mjs';
 import {count, seconds, clock, unset} from '../lib/num.mjs';
 import {checks, render} from '../lib/doctor.mjs';
@@ -107,6 +107,18 @@ await t('benchmarker keeps recent unique videos, adds length and views a day', (
   assert.ok(md.includes('| Length |') && md.includes('25:00') && md.includes('C / pipe'));
   assert.ok(benchReport('x', 14, [], []).includes('No videos'));
   assert.equal(benchReady({}, {}) === true, false); assert.equal(benchReady({}, {kw: 'k'}), true); assert.equal(benchReady({bench: {keywords: ['your topic']}}), 'needs --kw "<keyword>" or bench.keywords in config.json');
+});
+await t('benchmarker reads the new YouTube search layout (yt-lockup-view-model)', () => {
+  // 2026-12 YouTube search: ytd-video-renderer is gone, results are yt-lockup-view-model with metadata rows
+  const ko = fromLockup({url: 'https://www.youtube.com/watch?v=OT4P_kmYFT0&pp=x', title: '클로드 코드 무료 사용법', channel: 'cocojuan코코쥬안',
+    metaRows: [['cocojuan코코쥬안'], ['3.4만회', '6일 전'], []], badges: ['10:31', '4K'], thumb: 'https://i.ytimg.com/a.jpg'});
+  assert.deepEqual(ko, {url: 'https://www.youtube.com/watch?v=OT4P_kmYFT0', title: '클로드 코드 무료 사용법', channel: 'cocojuan코코쥬안',
+    viewsText: '3.4만회', ageText: '6일 전', lengthText: '10:31', thumb: 'https://i.ytimg.com/a.jpg'});
+  const en = fromLockup({url: 'https://www.youtube.com/watch?v=Q', title: 'FULL COURSE', channel: '', metaRows: [['Nick Saraev'], ['24K views', '2 days ago']], badges: ['4K', '4:10:43', '52:40']});
+  assert.equal(en.channel, 'Nick Saraev'); assert.equal(en.viewsText, '24K views'); assert.equal(en.ageText, '2 days ago'); assert.equal(en.lengthText, '4:10:43');
+  const r = benchRows([ko, en, fromLockup({url: 'https://www.youtube.com/watch?v=old', title: 'old', metaRows: [['1889만', '6개월 전']], badges: []})], {days: 14});
+  assert.deepEqual(r.map((x) => x.title), ['클로드 코드 무료 사용법', 'FULL COURSE']); // 34,000 > 24,000; the 6-month-old one is dropped
+  assert.equal(fromLockup({url: 'u', title: 't', metaRows: [], badges: []}).ageText, '');
 });
 await t('analyst reads a YouTube channel page (English and Korean)', () => {
   assert.deepEqual(ytHeader('Google for Developers\n@GoogleDevelopers\n•\n2.69M subscribers\n•\n6.1K videos\nWelcome'), {subscribers: 2690000, videos: 6100, subscribersText: '2.69M subscribers', videosText: '6.1K videos'});

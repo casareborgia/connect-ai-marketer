@@ -17,8 +17,29 @@ done(await page.evaluate(() => [...document.querySelectorAll('ytd-video-renderer
   const clock = [...v.querySelectorAll('ytd-thumbnail-overlay-time-status-renderer, badge-shape')].map(e => (e.innerText || '').trim()).find(t => /^\\d{1,2}(:\\d{2}){1,2}$/.test(t)) || '';
   return {title: a ? a.innerText.trim() : '', url: a ? a.href.split('&')[0] : '', channel: ((v.querySelector('ytd-channel-name') || {}).innerText || '').split('\\n').map(x => x.trim()).filter(Boolean)[0] || '',
     viewsText: meta[0] || '', ageText: meta[1] || '', lengthText: clock, thumb: ((v.querySelector('img') || {}).src || '')};
-}).filter(x => x.url.includes('watch'))));
+}).concat([...document.querySelectorAll('yt-lockup-view-model')].map(v => {
+  // 2026-12 layout: results are yt-lockup-view-model; the numbers sit in metadata rows (turned into text rows in Node by fromLockup)
+  const a = v.querySelector('a.ytLockupMetadataViewModelTitle') || [...v.querySelectorAll('a[href*="/watch"]')].find(x => (x.innerText || '').trim() && !/^\\d{1,2}(:\\d{2}){1,2}$/.test(x.innerText.trim()));
+  const ch = v.querySelector('a[href^="/@"], a[href^="/channel/"]');
+  return {title: a ? a.innerText.trim() : '', url: a ? a.href : '', channel: ch ? ch.innerText.trim() : '',
+    metaRows: [...v.querySelectorAll('.ytContentMetadataViewModelMetadataRow')].map(r => [...r.querySelectorAll('.ytContentMetadataViewModelMetadataText')].map(t => (t.innerText || '').trim()).filter(Boolean)),
+    badges: [...v.querySelectorAll('badge-shape, [class*="Badge"]')].map(e => (e.innerText || '').trim()).filter(Boolean),
+    thumb: ((v.querySelector('img') || {}).src || '')};
+})).filter(x => x.url.includes('watch'))));
 `;
+
+const CLOCK = /^\d{1,2}(:\d{2}){1,2}$/;
+const AGE = /(전|ago)\s*$/i;
+// One yt-lockup-view-model result (as read in the page) → the same row shape the old layout gave. Pure, so it is tested without a browser.
+export function fromLockup(x) {
+  const rows = (x.metaRows || []).map((r) => (r || []).map((t) => String(t).trim()).filter(Boolean));
+  const row = rows.find((r) => r.some((t) => AGE.test(t))) || [];
+  const i = row.findIndex((t) => AGE.test(t));
+  const named = rows.find((r) => r.length === 1 && !AGE.test(r[0]));
+  return {url: String(x.url || '').split('&')[0], title: x.title || '', channel: x.channel || (named ? named[0] : ''),
+    viewsText: i > 0 ? row[i - 1] : '', ageText: i >= 0 ? row[i] : '',
+    lengthText: (x.badges || []).map((b) => String(b).trim()).find((b) => CLOCK.test(b)) || '', thumb: x.thumb || ''};
+}
 
 export const views = count;
 export {ageDays};
@@ -62,7 +83,7 @@ export async function bench(h, cfg, {kw, days} = {}) {
   if (!kw) throw new Error('Need a keyword: --kw "<keyword>" (or bench.keywords in config.json)');
   days = +days || cfg.bench?.days || 14;
   const raw = await run(wrap(SEARCH, {kw, screens: cfg.bench?.screens || 4}, {role: id, plan: ['유튜브 검색: ' + kw, '검색 결과 읽기']}), {timeoutMs: 120000});
-  const rs = rows(raw, {days});
+  const rs = rows(raw.map((r) => (r.metaRows ? fromLockup(r) : r)), {days});
   const pats = patterns(rs.map((r) => r.title));
   const sum = summary(rs);
   const slug = kw.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'keyword';
